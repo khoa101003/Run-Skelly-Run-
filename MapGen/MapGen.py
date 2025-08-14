@@ -142,10 +142,14 @@ def gen(cols, rows, difficult):
 
 
 #Output
-rows, cols, difficult = get_parameters()
+#rows, cols, difficult = get_parameters()
+rows = 50
+cols = 50
+difficult = 5
 map = gen(rows, cols, difficult)
 print(get_Tile_name(map[0][0]))
 print(type(map[0][0]))
+flat_map = map.flatten().astype(int).tolist()
 print(map)
-with open('Data/output.json', 'w') as f:
-    json.dump(map, f, cls = NumpyEncoder, indent = 4)
+with open('Assets/Data/output.json', 'w') as f:
+    json.dump({"grid": flat_map, "rows": rows, "cols" : cols}, f, cls=NumpyEncoder, indent=4)
