@@ -2,6 +2,8 @@ from enum import Enum
 import numpy as np
 import random
 import time
+import json
+from json import JSONEncoder
 
 #Setup ---------------------------------------------------------------------------------------------
 class Tile(Enum):
@@ -14,7 +16,21 @@ class Tile(Enum):
     ARROW_ENEMY = 6 #4-way attack
 
 random.seed(int(time.time()))
+def get_Tile_name (x):
+    for i in Tile:
+        if (i.value == x):
+            return i.name
+    return Tile.STATIC_OBSTACLE
 
+class NumpyEncoder(JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, np.ndarray):
+            return obj.tolist()  # Convert to list
+        elif isinstance(obj, np.integer):
+            return get_Tile_name(obj)  # Handle numpy integers
+        elif isinstance(obj, np.float64):
+            return get_Tile_name(obj)  # Handle numpy floats
+        return super().default(obj)
 
 #Input ---------------------------------------------------------------------------------------------
 def get_parameters():
@@ -122,18 +138,14 @@ def gen(cols, rows, difficult):
 
     map[startX][startY] = Tile.START_CELL.value
     
-    return map 
+    return map
 
 
 #Output
 rows, cols, difficult = get_parameters()
-print(gen(rows, cols, difficult))
-
-
-
-
-
-
-
-
-#Output ---------------------------------------------------------------------------------------------
+map = gen(rows, cols, difficult)
+print(get_Tile_name(map[0][0]))
+print(type(map[0][0]))
+print(map)
+with open('Data/output.json', 'w') as f:
+    json.dump(map, f, cls = NumpyEncoder, indent = 4)
