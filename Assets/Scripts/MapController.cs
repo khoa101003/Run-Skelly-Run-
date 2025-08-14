@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using UnityEngine;
+using System.IO;
+using System.IO.Enumeration;
+using System.Diagnostics;
+
+[System.Serializable]
+public class GridData
+{
+    public int[] grid;
+    public int rows;
+    public int cols;
+}
+
+public class MapController : MonoBehaviour
+{
+    [SerializeField]
+    private float tileWidth = 3.2f;
+    [SerializeField]
+    private List<GameObject> prefabs;
+    public int[][] mapData;
+    private GameObject[][] mapTile;
+    private string filename = "Data\\output.json";
+    void Awake()
+    {
+        UpdateMap();
+    }
+    void OnEnable()
+    {
+        //UpdateMap();
+    }
+    public void UpdateMap()
+    {
+        RunPythonScript();
+        ClearMapTile();
+        string filePath = Path.Combine(Application.dataPath, filename);
+
+        if (File.Exists(filePath))
+        {
+            string jsonData = File.ReadAllText(filePath);
+            UnityEngine.Debug.Log(jsonData);
+            GridData gridData = JsonUtility.FromJson<GridData>(jsonData);
+            UnityEngine.Debug.Log(gridData);
+            UnityEngine.Debug.Log(gridData.grid);
+            UnityEngine.Debug.Log(gridData.grid[0]);
+            UnityEngine.Debug.Log(gridData.grid[0]);
+            mapData = To2DArray(gridData.grid, gridData.rows, gridData.cols);
+            UnityEngine.Debug.Log(mapData);
+
+            ProcessGrid(mapData);
+        }
+        else
+        {
+            UnityEngine.Debug.LogError("JSON file not found at: " + filePath);
+        }
+
+    }
+    private int[][] To2DArray(int[] array, int rows, int col)
+    {
+        int[][] result = new int[rows][];
+        for (int i = 0; i < rows; i++)
+        {
+            result[i] = new int[col];
+            for (int j = 0; j < col; j++)
+            {
+                result[i][j] = array[i * col + j];
+            }
+        }
+        return result;
+    }
+    private void ClearMapTile()
+    {
+        if (mapTile == null) return;
+        for (int i = 0; i < mapTile.Length; i++)
+        {
+            for (int j = 0; j < mapTile[i].Length; j++)
+            {
+                if (mapTile[i][j] != null)
+                {
+                    ObjectPoolManager.ReuturnObjectToPool(mapTile[i][j]);
+                }
+            }
+        }
+        mapTile = null;
+    }
+    private void ProcessGrid(int[][] map)
+    {
+        mapTile ??= new GameObject[mapData.Length][];
+        for (int i = 0; i < map.Length; ++i)
+        {
+            mapTile[i] = new GameObject[map[i].Length];
+        }
+        for (int i = 0; i < map.Length; ++i)
+        {
+            for (int j = 0; j < map[i].Length; ++j)
+            {
+                int tmp = map[i][j];
+                ProcessTile(i, j, tmp);
+            }
+        }
+    }
+    private void ProcessTile(int x, int y, int tmp)
+    {
+        //Debug.Log(tmp);
+        //Instantiate(prefabs[tmp]);
+        //Tile[0][0].transform = (0, 0, 0)
+        mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[tmp], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+
+    }
+    private void RunPythonScript()
+    {
+        string pythonExe = "python"; // Or full path to python.exe if needed
+        string scriptPath = Path.Combine(Application.dataPath, "../MapGen/MapGen.py");
+
+        ProcessStartInfo start = new ProcessStartInfo();
+        start.FileName = pythonExe;
+        start.Arguments = $"\"{scriptPath}\"";
+        start.UseShellExecute = false;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        start.CreateNoWindow = true;
+
+        using (Process process = Process.Start(start))
+        {
+            string stdout = process.StandardOutput.ReadToEnd();
+            string stderr = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+
+            UnityEngine.Debug.Log(stdout);
+            if (!string.IsNullOrEmpty(stderr))
+                UnityEngine.Debug.LogError(stderr);
+        }
+    }
+}
