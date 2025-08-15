@@ -19,7 +19,8 @@ public class MapController : MonoBehaviour
     [SerializeField]
     private List<GameObject> prefabs;
     public int[][] mapData;
-    private GameObject[][] mapTile;
+    private static GameObject[][] mapTile;
+    private static GameObject player;
     private string filename = "Data\\output.json";
     void Awake()
     {
@@ -82,6 +83,8 @@ public class MapController : MonoBehaviour
             }
         }
         mapTile = null;
+        ObjectPoolManager.ReuturnObjectToPool(player);
+        player = null;
     }
     private void ProcessGrid(int[][] map)
     {
@@ -104,7 +107,36 @@ public class MapController : MonoBehaviour
         //Debug.Log(tmp);
         //Instantiate(prefabs[tmp]);
         //Tile[0][0].transform = (0, 0, 0)
-        mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[tmp], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+        switch (tmp)
+        {
+            case 0:
+                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[0], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+                break;
+            case 1:
+                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+                player = ObjectPoolManager.SpawnObject(prefabs[2], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
+                break;
+            case 2:
+            case 3:
+                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+                break; 
+            case 4: 
+                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+                ObjectPoolManager.SpawnObject(prefabs[3], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
+                break;
+            case 5:
+                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[0], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+                ObjectPoolManager.SpawnObject(prefabs[4], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
+                break;
+            case 6:
+                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[0], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+                ObjectPoolManager.SpawnObject(prefabs[5], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
+                break;
+                  
+            default:
+                break; 
+        }
+        
 
     }
     private void RunPythonScript()
@@ -130,5 +162,9 @@ public class MapController : MonoBehaviour
             if (!string.IsNullOrEmpty(stderr))
                 UnityEngine.Debug.LogError(stderr);
         }
+    }
+    public static GameObject GetPlayer()
+    {
+        return player;
     }
 }

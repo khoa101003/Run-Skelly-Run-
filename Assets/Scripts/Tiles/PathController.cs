@@ -1,0 +1,42 @@
+using UnityEngine;
+
+public class PathController : MonoBehaviour, IClickable
+{
+    [SerializeField]
+    private GameObject player;
+    private PlayerController playerController;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    void Awake()
+    {   
+        player = MapController.GetPlayer();
+        playerController = player?.GetComponent<PlayerController>();
+        if (playerController == null)
+        {
+            Debug.LogError("PlayerController component not found on the player GameObject.");
+        }
+    }
+    public void OnClick()
+    {
+        if (player == null)
+        {
+            player = MapController.GetPlayer();
+            playerController = player?.GetComponent<PlayerController>();
+        }
+        // Handle the click event here
+        Debug.Log("Path clicked!");
+
+        if(playerController != null)
+        {
+            // Example: Move the player to the clicked path position
+            Vector3 targetPosition = new Vector3(transform.position.x, player.transform.position.y, transform.position.z); // Assuming the path's position is the target
+            //playerController.MoveTo(targetPosition);
+            player.transform.position = targetPosition; // Directly setting position for simplicity
+        }
+        else
+        {
+            Debug.LogWarning("PlayerController is not assigned or not found.");
+        }
+        // You can add more functionality here, like changing the path's appearance or triggering an event
+    }
+}

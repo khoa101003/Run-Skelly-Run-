@@ -143,9 +143,9 @@ def gen(cols, rows, difficult):
 
 #Output
 #rows, cols, difficult = get_parameters()
-rows = 50
-cols = 50
-difficult = 5
+rows = 10
+cols = 10
+difficult = 2
 map = gen(rows, cols, difficult)
 print(get_Tile_name(map[0][0]))
 print(type(map[0][0]))
