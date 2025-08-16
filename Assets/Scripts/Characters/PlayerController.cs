@@ -39,6 +39,7 @@ public class PlayerController : MonoBehaviour
     private float moveSpeed = 5f;
     [SerializeField]
     private Rigidbody rb;
+    private int health = 3;
 
     private float tileWidth; // Assuming each tile is 1 unit wide, adjust as necessary
 
@@ -56,6 +57,7 @@ public class PlayerController : MonoBehaviour
     }
     void OnEnable()
     {
+        health = 3;
         isReady = true;
         pathToGo.Clear();
         currentTilePos = null;
@@ -179,7 +181,7 @@ public class PlayerController : MonoBehaviour
     public void HandleObstacleCollision(StaticObstacleController obstacle)
     {
         // Handle the collision with the obstacle
-        UnityEngine.Debug.Log("Player collided with an obstacle!");
+        TakeDamage(1);
         ResetToStartPosition();
         // You can add more functionality here, like stopping the player or changing the path
     }
@@ -200,13 +202,31 @@ public class PlayerController : MonoBehaviour
     public void ArrowHit()
     {
         // Handle the arrow hit logic here
+        TakeDamage(1);
         ResetToStartPosition();
+    }
+    private void TakeDamage(int damage)
+    {
+        health -= damage;
+        if (health <= 0)
+        {
+            Die();
+        }
+    }
+    private void Die()
+    {
+        GameController.GetInstance().LevelFailed();
     }
     void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.CompareTag("Enemy"))
         {
             ResetToStartPosition();
+            TakeDamage(1);
         }
+    }
+    public int GetHealth()
+    {
+        return health;
     }
 }

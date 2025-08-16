@@ -23,6 +23,7 @@ public class MapController : MonoBehaviour
     private static float tileWidth = 3.2f;
     private static GameObject[][] mapTile;
     private static GameObject player;
+    private static GameObject chest;
     private static List<GameObject> enemies = new List<GameObject>();
     private static XZPos startXZPos;
     [SerializeField]
@@ -31,7 +32,7 @@ public class MapController : MonoBehaviour
     private string filename = "Data\\output.json";
     void Awake()
     {
-        UpdateMap();
+        //UpdateMap();
     }
     public void UpdateMap()
     {
@@ -96,6 +97,8 @@ public class MapController : MonoBehaviour
         mapTile = null;
         ObjectPoolManager.ReuturnObjectToPool(player);
         player = null;
+        ObjectPoolManager.ReuturnObjectToPool(chest);
+        chest = null;
     }
     private void ProcessGrid(int[][] map)
     {
@@ -126,6 +129,9 @@ public class MapController : MonoBehaviour
                 player = ObjectPoolManager.SpawnObject(prefabs[2], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
                 break;
             case 2:
+                chest = ObjectPoolManager.SpawnObject(prefabs[6], new Vector3(x * tileWidth, 1f, y * tileWidth), Quaternion.identity);
+                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+                break;
             case 3:
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
                 break;
