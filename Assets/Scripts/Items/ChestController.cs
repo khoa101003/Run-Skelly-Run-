@@ -20,6 +20,7 @@ public class ChestController : MonoBehaviour
         {
             // Open the chest and give rewards
             GameController.GetInstance().LevelCompleted();
+            other.GetComponent<PlayerController>()?.ChestCollect();
         }
     }
 }
