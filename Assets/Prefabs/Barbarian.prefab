@@ -80,6 +80,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Barbarian
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 61ed81c8a45f54e44b392bae23b57674, type: 3}
+      propertyPath: m_TagString
+      value: Enemy
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -93,6 +97,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 61ed81c8a45f54e44b392bae23b57674, type: 3}
       insertIndex: -1
       addedObject: {fileID: -6534277820371794133}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 61ed81c8a45f54e44b392bae23b57674, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -2725673778405776448}
     - targetCorrespondingSourceObject: {fileID: -3443577493287228248, guid: 61ed81c8a45f54e44b392bae23b57674, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3019790462487187818}
@@ -130,7 +137,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 80
   m_CollisionDetection: 0
 --- !u!136 &3019248598536031591
 CapsuleCollider:
@@ -177,6 +184,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-2725673778405776448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4474528318300045112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88512085fb24fa84b901e8683b2caefd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 5
+  rb: {fileID: 0}
 --- !u!1 &6075285822899705452 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -1831242830755310587, guid: 61ed81c8a45f54e44b392bae23b57674, type: 3}

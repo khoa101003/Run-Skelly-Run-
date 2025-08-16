@@ -156,7 +156,7 @@ public class PlayerController : MonoBehaviour
         if (Math.Abs(transform.position.x - targetPosition.x) < 0.1f &&
             Math.Abs(transform.position.z - targetPosition.z) < 0.1f)
         {
-            transform.position = new UnityEngine.Vector3(targetPosition.x, transform.position.y, targetPosition.z);
+            //transform.position = new UnityEngine.Vector3(targetPosition.x, transform.position.y, targetPosition.z);
             isReady = true;
             if (pathToGo.Count > 0)
             {
@@ -201,5 +201,12 @@ public class PlayerController : MonoBehaviour
     {
         // Handle the arrow hit logic here
         ResetToStartPosition();
+    }
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            ResetToStartPosition();
+        }
     }
 }

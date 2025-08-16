@@ -177,13 +177,13 @@ public class MapController : MonoBehaviour
     {
         return tileWidth;
     }
-    public static GameObject GetTile(int x, int y)
+    public static GameObject GetTile(XZPos pos)
     {
-        if (mapTile == null || x < 0 || y < 0 || x >= mapTile.Length || y >= mapTile[x].Length)
+        if (mapTile == null || pos == null || pos.x < 0 || pos.z < 0 || pos.x >= mapTile.Length || pos.z >= mapTile[pos.x].Length)
         {
             return null;
         }
-        return mapTile[x][y];
+        return mapTile[pos.x][pos.z];
     }
     public static XZPos PositionToXZ(Vector3 position)
     {
