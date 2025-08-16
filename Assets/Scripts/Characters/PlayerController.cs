@@ -20,6 +20,16 @@ public class XZPos
         this.x = x;
         this.z = z;
     }
+    public override bool Equals(object obj)
+    {
+        if (!(obj is XZPos)) return false;
+        XZPos other = (XZPos)obj;
+        return x == other.x && z == other.z;
+    }
+    public override int GetHashCode()
+    {
+        return x * 397 ^ z;
+    }
 }
 
 public class PlayerController : MonoBehaviour
@@ -44,7 +54,13 @@ public class PlayerController : MonoBehaviour
         isReady = true;
         rb = GetComponent<Rigidbody>();
     }
-    public void SetTargetPosition(UnityEngine.Vector3 direction)
+    void OnEnable()
+    {
+        isReady = true;
+        pathToGo.Clear();
+        currentTilePos = null;
+    }
+    public void SetTargetPosition(UnityEngine.Vector3 direction, GameObject targetTile)
     {
         XZPos targetXZPos = MapController.PositionToXZ(direction);
         if (currentTilePos == null)
@@ -58,8 +74,21 @@ public class PlayerController : MonoBehaviour
             UnityEngine.Debug.LogError("Target position is null. Cannot set target position.");
             return;
         }
+        if (targetTile.CompareTag("Obstacle"))
+        {
 
-        pathToGo = MapController.GetShortestPath(currentTilePos, targetXZPos);
+            pathToGo = MapController.GetShortestPath(currentTilePos, targetXZPos);
+        }
+        else if (targetTile.CompareTag("Path"))
+        {
+            pathToGo = PathFinder.FindValidPath(currentTilePos, targetXZPos);
+        }
+        else
+        {
+            UnityEngine.Debug.LogError("Target tile is not a valid path or obstacle.");
+            return;
+        }
+        //UnityEngine.Debug.Log(pathToGo.Count);
     }
 
     private void Move(MoveDirection direction)
@@ -118,7 +147,7 @@ public class PlayerController : MonoBehaviour
             currentTilePos = MapController.GetStartXZPos();
             UnityEngine.Debug.Log("Current tile position reset to start position at " + currentTilePos.x + ", " + currentTilePos.z);
         }
-        if (isReady && pathToGo.Count > 0)
+        if (isReady && pathToGo != null && pathToGo.Count > 0)
         {
             Move(pathToGo[0]);
             pathToGo.RemoveAt(0);

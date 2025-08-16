@@ -177,5 +177,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   arrow: {fileID: 8970084226156495532, guid: ce0301bf75fd97a4dae45f4646b07c2b, type: 3}
-  fireInterval: 1
+  fireInterval: 3
   arrowDirector: {fileID: 2344727101780186880}

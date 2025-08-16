@@ -268,4 +268,8 @@ public class MapController : MonoBehaviour
             UnityEngine.Debug.LogWarning("Attempted to destroy a null obstacle.");
         }
     }
+    public GameObject[][] GetMapTile()
+    {
+        return mapTile;
+    }
 }

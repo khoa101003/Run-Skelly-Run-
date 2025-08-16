@@ -31,7 +31,7 @@ public class PathController : MonoBehaviour, IClickable
         {
             // Example: Move the player to the clicked path position
             Vector3 targetPosition = new Vector3(transform.position.x, player.transform.position.y, transform.position.z); // Assuming the path's position is the target
-            playerController.SetTargetPosition(targetPosition);
+            playerController.SetTargetPosition(targetPosition, gameObject);
             //player.transform.position = targetPosition; // Directly setting position for simplicity
         }
         else

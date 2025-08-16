@@ -29,7 +29,7 @@ public class StaticObstacleController : MonoBehaviour, IClickable
         {
             // Example: Move the player to the clicked obstacle position
             Vector3 targetPosition = new Vector3(transform.position.x, player.transform.position.y, transform.position.z); // Assuming the obstacle's position is the target
-            playerController.SetTargetPosition(targetPosition);
+            playerController.SetTargetPosition(targetPosition, gameObject);
             //player.transform.position = targetPosition; // Directly setting position for simplicity
         }
         else

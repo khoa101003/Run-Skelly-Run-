@@ -599,7 +599,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.29883623, y: -0.64085644, z: 0.29883623, w: 0.64085644}
-  m_LocalPosition: {x: 80, y: 30, z: 30}
+  m_LocalPosition: {x: 70, y: 30, z: 30}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2284,6 +2284,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1524793334}
   - component: {fileID: 1524793335}
+  - component: {fileID: 1524793336}
   m_Layer: 0
   m_Name: MapController
   m_TagString: Untagged
@@ -2325,6 +2326,18 @@ MonoBehaviour:
   - {fileID: 4474528318300045112, guid: c9e3410a1324c2a4c9b2d438c0d7df64, type: 3}
   - {fileID: 7349426957832899784, guid: 95494c6c7137b3e4192ed1d962b33787, type: 3}
   - {fileID: 1061184716046097470, guid: ae5b17ca8424481408d14941ecab4866, type: 3}
+--- !u!114 &1524793336
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1524793333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecce14f2f6cd6645abb1135ad9c7789, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1619416412
 GameObject:
   m_ObjectHideFlags: 0
