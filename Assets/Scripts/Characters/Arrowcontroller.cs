@@ -21,14 +21,14 @@ public class ArrowController : MonoBehaviour
         transform.Translate(Vector3.down * Time.deltaTime * speed); // Move the arrow forward at the specified speed
     }
 
-    void OnCollisionEnter(Collision collision)
+    void OnTriggerEnter(Collider other)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (other.CompareTag("Player"))
         {
             // Handle arrow hitting an enemy
             ObjectPoolManager.ReuturnObjectToPool(gameObject);
-            Debug.Log("Arrow hit the player!");
-            collision.gameObject.GetComponent<PlayerController>()?.ArrowHit(); // Assuming PlayerController has a method to handle arrow collision
+            Debug.Log("Arrow hit the player!"); // Assuming PlayerController has a method to handle arrow collision
+            other.GetComponent<PlayerController>()?.ArrowHit();
         }
     }
 }
