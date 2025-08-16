@@ -125,10 +125,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.4188199
+  m_Radius: 0.50481224
   m_Height: 2.162501
   m_Direction: 1
-  m_Center: {x: 0.003247261, y: 1.0878149, z: 0}
+  m_Center: {x: 0.003247261, y: 1.0878149, z: 0.026171625}
 --- !u!114 &-2294352740970259980
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,15 +1,25 @@
+using System;
 using UnityEngine;
-
-public class NewMonoBehaviourScript : MonoBehaviour
+using System.Collections;
+using Unity.VisualScripting; // Add this line
+public class RogueController : MonoBehaviour
 {
     private GameObject player;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
+    // Update is called once per frame
+    [SerializeField]
+    private GameObject arrow;
 
+    [SerializeField]
+    private float fireInterval = 5;
+    [SerializeField]
+    private GameObject arrowDirector;
+
+    private void OnEnable()
+    {
+        StartCoroutine(FireArrowCoroutine());
     }
 
-    // Update is called once per frame
     void Update()
     {
         if (player == null)
@@ -23,7 +33,27 @@ public class NewMonoBehaviourScript : MonoBehaviour
         }
 
         RotationTowardPlayer();
+    }
 
+    IEnumerator FireArrowCoroutine()
+    {
+        while (true)
+        {
+            FireArrow();
+            yield return new WaitForSeconds(fireInterval);
+        }
+    }
+    private void FireArrow()
+    {
+        if (arrow == null)
+        {
+            Debug.LogError("Arrow prefab is not assigned.");
+            return;
+        }
+
+        ObjectPoolManager.SpawnObject(arrow, arrowDirector.transform.position, arrowDirector.transform.rotation);
+        //GameObject arrowInstance = Instantiate(arrow, transform.position, transform.rotation);
+        // Add any additional logic for the arrow, such as setting its direction or speed
     }
     private void RotationTowardPlayer()
     {

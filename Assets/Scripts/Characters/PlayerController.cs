@@ -168,4 +168,9 @@ public class PlayerController : MonoBehaviour
         TeleportXZ(MapController.GetStartXZPos());
         UnityEngine.Debug.Log("Player reset to start position at " + MapController.GetStartXZPos().x + ", " + MapController.GetStartXZPos().z);
     }
+    public void ArrowHit()
+    {
+        // Handle the arrow hit logic here
+        ResetToStartPosition();
+    }
 }
