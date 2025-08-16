@@ -3,6 +3,9 @@ using UnityEngine;
 using System.IO;
 using System.IO.Enumeration;
 using System.Diagnostics;
+using System.Linq;
+using Unity.VisualScripting;
+using System;
 
 [System.Serializable]
 public class GridData
@@ -15,20 +18,18 @@ public class GridData
 public class MapController : MonoBehaviour
 {
     [SerializeField]
-    private float tileWidth = 3.2f;
+    private static float tileWidth = 3.2f;
+    private static GameObject[][] mapTile;
+    private static GameObject player;
+    private static List<GameObject> enemies = new List<GameObject>();
+    private static XZPos startXZPos;
     [SerializeField]
     private List<GameObject> prefabs;
     public int[][] mapData;
-    private static GameObject[][] mapTile;
-    private static GameObject player;
     private string filename = "Data\\output.json";
     void Awake()
     {
         UpdateMap();
-    }
-    void OnEnable()
-    {
-        //UpdateMap();
     }
     public void UpdateMap()
     {
@@ -82,6 +83,14 @@ public class MapController : MonoBehaviour
                 }
             }
         }
+        for (int i = 0; i < enemies.Count; i++)
+        {
+            if (enemies[i] != null)
+            {
+                ObjectPoolManager.ReuturnObjectToPool(enemies[i]);
+            }
+        }
+        enemies = new List<GameObject>();
         mapTile = null;
         ObjectPoolManager.ReuturnObjectToPool(player);
         player = null;
@@ -104,9 +113,6 @@ public class MapController : MonoBehaviour
     }
     private void ProcessTile(int x, int y, int tmp)
     {
-        //Debug.Log(tmp);
-        //Instantiate(prefabs[tmp]);
-        //Tile[0][0].transform = (0, 0, 0)
         switch (tmp)
         {
             case 0:
@@ -115,29 +121,27 @@ public class MapController : MonoBehaviour
             case 1:
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
                 player = ObjectPoolManager.SpawnObject(prefabs[2], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
+                startXZPos = new XZPos(x, y);
                 break;
             case 2:
             case 3:
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
-                break; 
-            case 4: 
+                break;
+            case 4:
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
-                ObjectPoolManager.SpawnObject(prefabs[3], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
+                enemies.Add(ObjectPoolManager.SpawnObject(prefabs[3], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity));
                 break;
             case 5:
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[0], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
-                ObjectPoolManager.SpawnObject(prefabs[4], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
+                enemies.Add(ObjectPoolManager.SpawnObject(prefabs[4], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity));
                 break;
             case 6:
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[0], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
-                ObjectPoolManager.SpawnObject(prefabs[5], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
+                enemies.Add(ObjectPoolManager.SpawnObject(prefabs[5], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity));
                 break;
-                  
             default:
-                break; 
+                break;
         }
-        
-
     }
     private void RunPythonScript()
     {
@@ -166,5 +170,68 @@ public class MapController : MonoBehaviour
     public static GameObject GetPlayer()
     {
         return player;
+    }
+    public static float GetTileWidth()
+    {
+        return tileWidth;
+    }
+    public static GameObject GetTile(int x, int y)
+    {
+        if (mapTile == null || x < 0 || y < 0 || x >= mapTile.Length || y >= mapTile[x].Length)
+        {
+            return null;
+        }
+        return mapTile[x][y];
+    }
+    public static XZPos PositionToXZ(Vector3 position)
+    {
+        int x = Mathf.FloorToInt((position.x) / tileWidth);
+        int z = Mathf.FloorToInt((position.z) / tileWidth);
+        return new XZPos(x, z);
+    }
+    public static Vector3 XZToPosition(XZPos pos)
+    {
+        return new Vector3(pos.x * tileWidth, 0, pos.z * tileWidth);
+    }
+    public static XZPos GetStartXZPos()
+    {
+        return startXZPos;
+    }
+    public static List<MoveDirection> GetShortestPath(XZPos curXZPos, XZPos targetXZPos)
+    {
+        int xDiff = targetXZPos.x - curXZPos.x;
+        int zDiff = targetXZPos.z - curXZPos.z;
+
+        List<MoveDirection> path = new List<MoveDirection>();
+
+        while (Math.Abs(xDiff) > 0)
+        {
+            if (xDiff > 0)
+            {
+                path.Add(MoveDirection.Right);
+                xDiff--;
+            }
+            else
+            {
+                path.Add(MoveDirection.Left);
+                xDiff++;
+            }
+        }
+
+        while (Math.Abs(zDiff) > 0)
+        {
+            if (zDiff > 0)
+            {
+                path.Add(MoveDirection.Up);
+                zDiff--;
+            }
+            else
+            {
+                path.Add(MoveDirection.Down);
+                zDiff++;
+            }
+        }
+
+        return path;
     }
 }

@@ -119,92 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &43507096
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 11.664829
-      objectReference: {fileID: 0}
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -2.4856362
-      objectReference: {fileID: 0}
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 69601014738310289, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 845715127935929899, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_Name
-      value: Skeleton_Minion
-      objectReference: {fileID: 0}
-    - target: {fileID: 845715127935929899, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4793336399201342388, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 43507098}
-  m_SourcePrefab: {fileID: 100100000, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
---- !u!1 &43507097 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4793336399201342388, guid: e27e995ce366d0d47b35548519c4f2b8, type: 3}
-  m_PrefabInstance: {fileID: 43507096}
-  m_PrefabAsset: {fileID: 0}
---- !u!111 &43507098
-Animation:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 43507097}
-  m_Enabled: 1
-  serializedVersion: 4
-  m_Animation: {fileID: 3963595363326709879, guid: 61ed81c8a45f54e44b392bae23b57674, type: 3}
-  m_Animations:
-  - {fileID: 0}
-  m_WrapMode: 0
-  m_PlayAutomatically: 1
-  m_AnimatePhysics: 0
-  m_UpdateMode: 0
-  m_CullingType: 0
 --- !u!1 &109767758
 GameObject:
   m_ObjectHideFlags: 0
@@ -2404,7 +2318,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 515aed661215ca8439435709fad578e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tileWidth: 3.2
   prefabs:
   - {fileID: 3261647524498510201, guid: f53297d738c9bfc4283824faabfac906, type: 3}
   - {fileID: 6856975087956288168, guid: 6f8783bc03d069847a87761074c446ba, type: 3}
@@ -3724,11 +3637,10 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1504345391}
+  - {fileID: 1014109914}
   - {fileID: 330585546}
   - {fileID: 410087041}
   - {fileID: 832575519}
   - {fileID: 2022770523}
   - {fileID: 984643787}
   - {fileID: 1524793334}
-  - {fileID: 43507096}
-  - {fileID: 1014109914}
