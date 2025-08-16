@@ -72,6 +72,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 052e3065c99bc694db11b3417dd27f04, type: 3}
+      propertyPath: m_TagString
+      value: Enemy
+      objectReference: {fileID: 0}
     - target: {fileID: 2856234247975315476, guid: 052e3065c99bc694db11b3417dd27f04, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -90,6 +94,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 052e3065c99bc694db11b3417dd27f04, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3520355144174490962}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 052e3065c99bc694db11b3417dd27f04, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8548435416190402592}
     - targetCorrespondingSourceObject: {fileID: -2922051811116512275, guid: 052e3065c99bc694db11b3417dd27f04, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1887683633733635431}
@@ -175,3 +182,17 @@ CapsuleCollider:
   m_Height: 2.420752
   m_Direction: 1
   m_Center: {x: 0, y: 1.1985371, z: 0}
+--- !u!114 &8548435416190402592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7349426957832899784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efad9a2907426ea479c3850248fa9f04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 5
+  player: {fileID: 0}

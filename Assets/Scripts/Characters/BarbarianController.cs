@@ -25,35 +25,43 @@ public class BarbarianController : MonoBehaviour
     }
     void OnEnable()
     {
-        isReady = false;
+        isReady = true;
         pathToGo.Clear();
         StartCoroutine(Start());
-        StartCoroutine(PickRandomMove());
+        baseTilePos = null;
+        currentTilePos = null;
+    }
+    void OnDisable()
+    {
+        isReady = true;
+        pathToGo.Clear();
         baseTilePos = null;
         currentTilePos = null;
     }
     IEnumerator Start()
     {
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(5f);
         baseTilePos = MapController.PositionToXZ(transform.position);
         currentTilePos = baseTilePos;
         targetPosition = gameObject.transform.position;
         isReady = true;
+        StartCoroutine(PickRandomMove());
     }
     IEnumerator PickRandomMove()
     {
         while (true)
         {
+            yield return new WaitForSeconds(1f);
             if (currentTilePos != null)
             {
 
                 if (isReady && pathToGo.Count == 0)
                 {
                     // Pick a random direction
-                    int randomDirection = UnityEngine.Random.Range(0, 5);
-                    if (randomDirection == 4)
+                    int randomDirection = UnityEngine.Random.Range(0, 7);
+                    if (randomDirection >= 4)
                     {
-                        // Reset to start position
+                        // Reset to start position with 1/3 chance
                         MoveToXZ(baseTilePos);
                     }
                     else
@@ -66,7 +74,6 @@ public class BarbarianController : MonoBehaviour
                 }
             }
             //yield return new WaitForSeconds(UnityEngine.Random.Range(2f, 5f)); // Random delay between moves
-            yield return new WaitForSeconds(1f);
         }
     }
     private void MoveToXZ(XZPos targetXZPos)
