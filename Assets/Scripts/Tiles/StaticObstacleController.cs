@@ -23,7 +23,7 @@ public class StaticObstacleController : MonoBehaviour, IClickable
             playerController = player?.GetComponent<PlayerController>();
         }
         // Handle the click event here
-        Debug.Log("Static obstacle clicked!");
+        //Debug.Log("Static obstacle clicked!");
 
         if (playerController != null)
         {
@@ -37,5 +37,24 @@ public class StaticObstacleController : MonoBehaviour, IClickable
             Debug.LogWarning("PlayerController is not assigned or not found.");
         }
         // You can add more functionality here, like changing the path's appearance or triggering an event
+    }
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
+        {
+
+            // Handle collision with player
+            Debug.Log("Static obstacle collided with player!");
+            MapController.GetInstance().DestroyObstacle(this);
+            playerController?.HandleObstacleCollision(this);
+        }
+    }
+    void Update()
+    {
+        if (player == null)
+        {
+            player = MapController.GetPlayer();
+            playerController = player?.GetComponent<PlayerController>();
+        }
     }
 }

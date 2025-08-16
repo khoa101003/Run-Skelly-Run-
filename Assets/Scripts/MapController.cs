@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Linq;
 using Unity.VisualScripting;
 using System;
+using UnityEngine.Rendering.Universal;
 
 [System.Serializable]
 public class GridData
@@ -18,6 +19,7 @@ public class GridData
 public class MapController : MonoBehaviour
 {
     [SerializeField]
+    private static MapController _instance;
     private static float tileWidth = 3.2f;
     private static GameObject[][] mapTile;
     private static GameObject player;
@@ -119,9 +121,9 @@ public class MapController : MonoBehaviour
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[0], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
                 break;
             case 1:
+                startXZPos = new XZPos(x, y);
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
                 player = ObjectPoolManager.SpawnObject(prefabs[2], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
-                startXZPos = new XZPos(x, y);
                 break;
             case 2:
             case 3:
@@ -195,7 +197,12 @@ public class MapController : MonoBehaviour
     }
     public static XZPos GetStartXZPos()
     {
-        return startXZPos;
+        if (startXZPos == null)
+        {
+            UnityEngine.Debug.LogError("Start position not set. Please ensure the map is initialized correctly.");
+            return new XZPos(0, 0); // Return a default position if not set
+        }
+        return new XZPos(startXZPos.x, startXZPos.z);
     }
     public static List<MoveDirection> GetShortestPath(XZPos curXZPos, XZPos targetXZPos)
     {
@@ -233,5 +240,32 @@ public class MapController : MonoBehaviour
         }
 
         return path;
+    }
+    public static MapController GetInstance()
+    {
+        if (_instance == null)
+        {
+            _instance = FindObjectOfType<MapController>();
+            if (_instance == null)
+            {
+                GameObject obj = new GameObject("MapController");
+                _instance = obj.AddComponent<MapController>();
+            }
+        }
+        return _instance;
+    }
+    public void DestroyObstacle(StaticObstacleController obstacle)
+    {
+        if (obstacle != null)
+        {
+            XZPos pos = PositionToXZ(obstacle.transform.position);
+            mapTile[pos.x][pos.z] = null;
+            ObjectPoolManager.ReuturnObjectToPool(obstacle.gameObject);
+            mapTile[pos.x][pos.z] = ObjectPoolManager.SpawnObject(prefabs[1], obstacle.transform.position, Quaternion.identity);
+        }
+        else
+        {
+            UnityEngine.Debug.LogWarning("Attempted to destroy a null obstacle.");
+        }
     }
 }

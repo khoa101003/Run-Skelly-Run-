@@ -9,8 +9,8 @@ public class PathController : MonoBehaviour, IClickable
     void Awake()
     {
         player = MapController.GetPlayer();
-        Debug.Log("PathController Awake called");
-        Debug.Log("Player GameObject: " + player);
+        //Debug.Log("PathController Awake called");
+        //Debug.Log("Player GameObject: " + player);
         playerController = player?.GetComponent<PlayerController>();
         if (playerController == null)
         {
@@ -39,5 +39,13 @@ public class PathController : MonoBehaviour, IClickable
             Debug.LogWarning("PlayerController is not assigned or not found.");
         }
         // You can add more functionality here, like changing the path's appearance or triggering an event
+    }
+    void Update()
+    {
+        if (player == null)
+        {
+            player = MapController.GetPlayer();
+            playerController = player?.GetComponent<PlayerController>();
+        }
     }
 }

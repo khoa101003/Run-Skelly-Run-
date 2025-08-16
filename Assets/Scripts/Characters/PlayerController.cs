@@ -47,6 +47,18 @@ public class PlayerController : MonoBehaviour
     public void SetTargetPosition(UnityEngine.Vector3 direction)
     {
         XZPos targetXZPos = MapController.PositionToXZ(direction);
+        if (currentTilePos == null)
+        {
+            UnityEngine.Debug.LogError("Current tile position is null. Resetting to start position.");
+            currentTilePos = MapController.GetStartXZPos();
+            return;
+        }
+        if (targetXZPos == null)
+        {
+            UnityEngine.Debug.LogError("Target position is null. Cannot set target position.");
+            return;
+        }
+
         pathToGo = MapController.GetShortestPath(currentTilePos, targetXZPos);
     }
 
@@ -74,6 +86,7 @@ public class PlayerController : MonoBehaviour
         isReady = false;
         currentTilePos.z += 1;
         targetPosition = MapController.XZToPosition(currentTilePos);
+        targetPosition.y = transform.position.y;
 
     }
     private void MoveDown()
@@ -81,18 +94,21 @@ public class PlayerController : MonoBehaviour
         isReady = false;
         currentTilePos.z -= 1;
         targetPosition = MapController.XZToPosition(currentTilePos);
+        targetPosition.y = transform.position.y;
     }
     private void MoveLeft()
     {
         isReady = false;
         currentTilePos.x -= 1;
         targetPosition = MapController.XZToPosition(currentTilePos);
+        targetPosition.y = transform.position.y;
     }
     private void MoveRight()
     {
         isReady = false;
         currentTilePos.x += 1;
         targetPosition = MapController.XZToPosition(currentTilePos);
+        targetPosition.y = transform.position.y; // Maintain the player's current height
     }
     // Update is called once per frame
     void Update()
@@ -100,6 +116,7 @@ public class PlayerController : MonoBehaviour
         if (currentTilePos == null)
         {
             currentTilePos = MapController.GetStartXZPos();
+            UnityEngine.Debug.Log("Current tile position reset to start position at " + currentTilePos.x + ", " + currentTilePos.z);
         }
         if (isReady && pathToGo.Count > 0)
         {
@@ -120,7 +137,35 @@ public class PlayerController : MonoBehaviour
         }
         else if (!isReady)
         {
-            rb.MovePosition(UnityEngine.Vector3.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime));
+            //rb.MovePosition(UnityEngine.Vector3.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime));
+            //rb.linearVelocity = (targetPosition - transform.position).normalized * moveSpeed;
+            //transform.position = UnityEngine.Vector3.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime);
+            transform.Translate((targetPosition - transform.position).normalized * moveSpeed * Time.deltaTime);
+            rb.linearVelocity = UnityEngine.Vector3.zero;
+            rb.angularVelocity = UnityEngine.Vector3.zero;
+            rb.angularDamping = UnityEngine.Mathf.Infinity; // Prevents rotation during movement
         }
+    }
+
+    public void HandleObstacleCollision(StaticObstacleController obstacle)
+    {
+        // Handle the collision with the obstacle
+        UnityEngine.Debug.Log("Player collided with an obstacle!");
+        ResetToStartPosition();
+        // You can add more functionality here, like stopping the player or changing the path
+    }
+    private void TeleportXZ(XZPos pos)
+    {
+        pathToGo.Clear();
+        isReady = true;
+        currentTilePos = pos;
+        UnityEngine.Vector3 startPosition = MapController.XZToPosition(currentTilePos);
+        transform.position = new UnityEngine.Vector3(startPosition.x, 5, startPosition.z);
+    }
+    private void ResetToStartPosition()
+    {
+
+        TeleportXZ(MapController.GetStartXZPos());
+        UnityEngine.Debug.Log("Player reset to start position at " + MapController.GetStartXZPos().x + ", " + MapController.GetStartXZPos().z);
     }
 }
