@@ -295,8 +295,8 @@ def gen(cols, rows, difficult):
 
 #Output
 #rows, cols, difficult = get_parameters()
-rows = 15
-cols = 15
+rows = 20
+cols = 20
 difficult = 4
 map, idPathMap, pathList = gen(rows, cols, difficult)
 print(get_Tile_name(map[0][0]))
