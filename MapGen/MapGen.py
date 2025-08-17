@@ -5,6 +5,7 @@ import time
 import json
 from json import JSONEncoder
 import sys
+import os
 
 #Setup ---------------------------------------------------------------------------------------------
 class Tile(Enum):
@@ -310,24 +311,26 @@ if __name__ == "__main__":
         cols = int(sys.argv[2])
         difficult = int(sys.argv[3])
     else:
-        rows = 8
-        cols = 8
-
-        difficult = 2
-    while (True):
-        map, idPathMap, pathList = gen(rows, cols, difficult)
-        cnt = 0
-        for i in range(rows):
-            for j in range(cols):
-                if map[i][j] == Tile.STATIC_OBSTACLE.value:
-                    cnt += 1
-        if (cnt < rows * cols / 2):
-            break
-    print(get_Tile_name(map[0][0]))
-    print(type(map[0][0]))
-    flat_map = map.flatten().astype(int).tolist()
-    print(map)
-    print(idPathMap)
-    print(pathList)
-    with open('Assets/Data/output.json', 'w') as f:
-        json.dump({"grid": flat_map, "rows": rows, "cols" : cols}, f, cls=NumpyEncoder, indent=4)
+        for level in range(1, 21):
+            rows = level // 2 + 5
+            cols = level // 2 + 5
+            difficult = (level + 4) // 6
+            while (True):
+                map, idPathMap, pathList = gen(rows, cols, difficult)
+                cnt = 0
+                for i in range(rows):
+                    for j in range(cols):
+                        if map[i][j] == Tile.STATIC_OBSTACLE.value:
+                            cnt += 1
+                if (cnt < rows * cols / 2):
+                    break
+            print(get_Tile_name(map[0][0]))
+            print(type(map[0][0]))
+            flat_map = map.flatten().astype(int).tolist()
+            print(map)
+            print(idPathMap)
+            print(pathList)
+            output_dir = 'Assets/StreamingAssets/Maps'
+            os.makedirs(output_dir, exist_ok=True)
+            with open('Assets/StreamingAssets/Maps/lvl_' + str(level) + '.json', 'w') as f:
+                json.dump({"grid": flat_map, "rows": rows, "cols" : cols}, f, cls=NumpyEncoder, indent=4)

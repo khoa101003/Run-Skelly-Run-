@@ -3526,13 +3526,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   prefabs:
-  - {fileID: 3261647524498510201, guid: f53297d738c9bfc4283824faabfac906, type: 3}
+  - {fileID: 8588392143319467553, guid: f53297d738c9bfc4283824faabfac906, type: 3}
   - {fileID: 6856975087956288168, guid: 6f8783bc03d069847a87761074c446ba, type: 3}
   - {fileID: 4008592176770693267, guid: fffe81af45f319d46b77aed417cf1569, type: 3}
   - {fileID: 4187170311118711796, guid: e223f5fbf40d06f449686dcd334789aa, type: 3}
   - {fileID: 7962716654116369820, guid: a58d9119cf676444dbc393f69a30fe84, type: 3}
   - {fileID: 1061184716046097470, guid: ae5b17ca8424481408d14941ecab4866, type: 3}
   - {fileID: 2829194823791636061, guid: 529c758e4b150494da445148f08d38a5, type: 3}
+  obstacles:
+  - {fileID: 3580155986208511902, guid: 0c599a2142bdbd04593137853af59e5e, type: 3}
+  - {fileID: 811663976378127905, guid: 7ef6b3830e5714741943aba03923b493, type: 3}
+  - {fileID: 5652418773185579375, guid: d55f9936f9a19724fb4d5dbda066e6f0, type: 3}
+  - {fileID: 8588392143319467553, guid: f53297d738c9bfc4283824faabfac906, type: 3}
 --- !u!114 &1524793336
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4886,7 +4891,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2010817364}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1524793337}
+        m_TargetAssemblyTypeName: GameController, Assembly-CSharp
+        m_MethodName: QuitGame
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2010817364
 MonoBehaviour:
   m_ObjectHideFlags: 0

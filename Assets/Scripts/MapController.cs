@@ -26,8 +26,11 @@ public class MapController : MonoBehaviour
     private static GameObject chest;
     private static List<GameObject> enemies = new List<GameObject>();
     private static XZPos startXZPos;
+    private static XZPos endXZPos;
     [SerializeField]
     private List<GameObject> prefabs;
+    [SerializeField]
+    private List<GameObject> obstacles;
     public int[][] mapData;
     private string filename = "Data\\output.json";
     int cnt_knight = 0;
@@ -38,10 +41,10 @@ public class MapController : MonoBehaviour
     }
     public void UpdateMap(int level)
     {
-        RunPythonScript(level);
+        //RunPythonScript(level);
         ClearMapTile();
-        string filePath = Path.Combine(Application.dataPath, filename);
-
+        //string filePath = Path.Combine(Application.dataPath, filename);
+        string filePath = Path.Combine(Application.streamingAssetsPath, $"Maps/lvl_{level}.json");
         if (File.Exists(filePath))
         {
             string jsonData = File.ReadAllText(filePath);
@@ -129,7 +132,7 @@ public class MapController : MonoBehaviour
         switch (tmp)
         {
             case 0:
-                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[0], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+                mapTile[x][y] = ObjectPoolManager.SpawnObject(obstacles[UnityEngine.Random.Range(0, obstacles.Count)], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
                 break;
             case 1:
                 startXZPos = new XZPos(x, y);
@@ -137,6 +140,7 @@ public class MapController : MonoBehaviour
                 player = ObjectPoolManager.SpawnObject(prefabs[2], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity);
                 break;
             case 2:
+                endXZPos = new XZPos(x, y);
                 chest = ObjectPoolManager.SpawnObject(prefabs[6], new Vector3(x * tileWidth, 1f, y * tileWidth), Quaternion.identity);
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
                 break;
@@ -224,6 +228,15 @@ public class MapController : MonoBehaviour
         }
         return new XZPos(startXZPos.x, startXZPos.z);
     }
+    public static XZPos GetEndXZPos()
+    {
+        if (endXZPos == null)
+        {
+            UnityEngine.Debug.LogError("End position not set. Please ensure the map is initialized correctly.");
+            return new XZPos(0, 0); // Return a default position if not set
+        }
+        return new XZPos(endXZPos.x, endXZPos.z);
+    }
     public static List<MoveDirection> GetShortestPath(XZPos curXZPos, XZPos targetXZPos)
     {
         int xDiff = targetXZPos.x - curXZPos.x;
@@ -265,7 +278,7 @@ public class MapController : MonoBehaviour
     {
         if (_instance == null)
         {
-            _instance = FindObjectOfType<MapController>();
+            _instance = UnityEngine.Object.FindFirstObjectByType<MapController>();
             if (_instance == null)
             {
                 GameObject obj = new GameObject("MapController");

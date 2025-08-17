@@ -89,7 +89,9 @@ public class KnightController : MonoBehaviour
                         int[] dx = { 0, 1, 0, -1 };
                         int[] dz = { 1, 0, -1, 0 };
                         // Move in the chosen direction
-                        MoveToXZ(new XZPos(currentTilePos.x + dx[randomDirection], currentTilePos.z + dz[randomDirection]));
+                        XZPos tmp = new XZPos(currentTilePos.x + dx[randomDirection], currentTilePos.z + dz[randomDirection]);
+                        if (tmp != MapController.GetEndXZPos() && tmp != MapController.GetStartXZPos())
+                            MoveToXZ(tmp);
                     }
                 }
             }
