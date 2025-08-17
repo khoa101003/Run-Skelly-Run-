@@ -16,6 +16,8 @@ public class RogueController : MonoBehaviour
     private GameObject arrowDirector;
     private Animator animator;
     private CharacterState currentState = CharacterState.Idle;
+    [SerializeField]
+    private CharacterSoundController soundController;
 
     void Awake()
     {
@@ -65,6 +67,7 @@ public class RogueController : MonoBehaviour
             if (currentState == CharacterState.Died || currentState == CharacterState.Inactive)
                 break; // Exit the loop if dead or inactive
             FireArrow();
+            soundController?.PlayFireArrowSound();
             yield return new WaitForSeconds(fireInterval);
         }
     }
@@ -101,6 +104,7 @@ public class RogueController : MonoBehaviour
 
     public void ArrowHit()
     {
+        soundController?.PlayArrowHitSound();
         animator.SetTrigger("Die");
         currentState = CharacterState.Died; // Set the state to Died
         Collider collider = GetComponent<Collider>();
@@ -118,6 +122,8 @@ public class RogueController : MonoBehaviour
     }
     IEnumerator HandleDeath()
     {
+        yield return new WaitForSeconds(0.5f);
+        soundController?.PlayDeathSound();
         // Handle death logic here
         yield return new WaitForSeconds(2f);
         gameObject.SetActive(false); // Return the object to the pool after a delay

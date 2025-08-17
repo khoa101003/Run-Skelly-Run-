@@ -62,6 +62,8 @@ public class PlayerController : MonoBehaviour
     private UnityEngine.Quaternion targetRotation;
     [SerializeField]
     private GameObject model;
+    [SerializeField]
+    private CharacterSoundController soundController;
 
     void Awake()
     { // Set the tile width (assuming each tile is 1 unit wide)
@@ -79,7 +81,7 @@ public class PlayerController : MonoBehaviour
     private void TeleportXZ(XZPos pos)
     {
         pathToGo.Clear();
-        ChangeState(CharacterState.Idle);
+        ChangeState(CharacterState.Inactive);
         currentTilePos = pos;
         UnityEngine.Vector3 startPosition = MapController.XZToPosition(currentTilePos);
         transform.position = new UnityEngine.Vector3(startPosition.x, 5, startPosition.z);
@@ -165,6 +167,7 @@ public class PlayerController : MonoBehaviour
                 MoveRight();
                 break;
         }
+        soundController?.PlayMoveSound();
     }
     private void ChangeRotation(UnityEngine.Vector3 direction)
     {
@@ -207,6 +210,7 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+
         if (currentTilePos == null)
         {
             currentTilePos = MapController.GetStartXZPos();
@@ -226,10 +230,10 @@ public class PlayerController : MonoBehaviour
             pathToGo.RemoveAt(0);
         }
 
-        if (Math.Abs(transform.position.x - targetPosition.x) < 0.1f &&
-            Math.Abs(transform.position.z - targetPosition.z) < 0.1f)
+        if (Math.Abs(transform.position.x - targetPosition.x) < 0.2f &&
+            Math.Abs(transform.position.z - targetPosition.z) < 0.2f)
         {
-            //transform.position = new UnityEngine.Vector3(targetPosition.x, transform.position.y, targetPosition.z);
+            transform.position = new UnityEngine.Vector3(targetPosition.x, transform.position.y, targetPosition.z);
             ChangeState(CharacterState.Idle);
             if (pathToGo.Count > 0)
             {
@@ -270,6 +274,7 @@ public class PlayerController : MonoBehaviour
     {
         // Handle the arrow hit logic here
         TakeDamage(1);
+        soundController?.PlayArrowHitSound();
     }
     private void TakeDamage(int damage)
     {
@@ -299,10 +304,20 @@ public class PlayerController : MonoBehaviour
         {
             TakeDamage(1);
         }
+        if (collision.gameObject.CompareTag("Path") && currentState == CharacterState.Inactive)
+        {
+            // Handle collision with path
+            ChangeState(CharacterState.Idle);
+            // You can add more functionality here, like updating the path or triggering an event
+        }
     }
     public void ChestCollect()
     {
         animator?.SetTrigger("CompletedLevel");
+        //look at the camera
+        UnityEngine.Vector3 lookPos = Camera.main.transform.position;
+        lookPos.y = transform.position.y; // Keep only horizontal rotation
+        model.transform.LookAt(lookPos);// I out of time! 
     }
     public int GetHealth()
     {

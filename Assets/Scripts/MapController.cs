@@ -154,7 +154,7 @@ public class MapController : MonoBehaviour
                 cnt_knight++;
                 break;
             case 6:
-                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
+                mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[0], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
                 enemies.Add(ObjectPoolManager.SpawnObject(prefabs[5], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity));
                 break;
             default:

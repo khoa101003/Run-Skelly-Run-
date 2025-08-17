@@ -23,6 +23,8 @@ public class KnightController : MonoBehaviour
 
     private Animator animator;
     UnityEngine.Quaternion targetRotation;
+    [SerializeField]
+    private CharacterSoundController soundController;
 
     void Awake()
     {
@@ -139,6 +141,7 @@ public class KnightController : MonoBehaviour
                 MoveRight();
                 break;
         }
+        soundController?.PlayMoveSound();
     }
 
     private void MoveUp()
@@ -287,6 +290,7 @@ public class KnightController : MonoBehaviour
 
     public void ArrowHit()
     {
+        soundController?.PlayArrowHitSound();
         ChangeState(CharacterState.Died);
         Collider collider = GetComponent<Collider>();
         if (collider != null)
@@ -304,6 +308,8 @@ public class KnightController : MonoBehaviour
     }
     IEnumerator HandleDeath()
     {
+        yield return new WaitForSeconds(0.5f);
+        soundController?.PlayDeathSound();
         // Handle death logic here
         yield return new WaitForSeconds(2f);
         gameObject.SetActive(false); // Return the object to the pool after a delay

@@ -1,4 +1,5 @@
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class IngameUIController : MonoBehaviour
@@ -9,6 +10,8 @@ public class IngameUIController : MonoBehaviour
     private TextMeshProUGUI healthUI;
     [SerializeField]
     private TextMeshProUGUI timerUI;
+    [SerializeField]
+    private TextMeshProUGUI scoreUI;
 
     // Update is called once per frame
     void Update()
@@ -21,5 +24,6 @@ public class IngameUIController : MonoBehaviour
 
         healthUI.text = "HP: " + player.GetComponent<PlayerController>().GetHealth().ToString();
         timerUI.text = "Time: " + GameController.GetInstance().GetCurrentLevelTime().ToString("F2");
+        scoreUI.text = "Score: " + GameController.GetInstance().GetScore().ToString();
     }
 }

@@ -19,8 +19,9 @@ public class ChestController : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             // Open the chest and give rewards
-            GameController.GetInstance().LevelCompleted();
             other.GetComponent<PlayerController>()?.ChestCollect();
+            gameObject.SetActive(false);
+            GameController.GetInstance().LevelCompleted();
         }
     }
 }

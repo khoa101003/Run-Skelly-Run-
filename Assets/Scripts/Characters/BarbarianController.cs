@@ -22,6 +22,8 @@ public class BarbarianController : MonoBehaviour
     private GameObject model;
     private Animator animator;
     UnityEngine.Quaternion targetRotation;
+    [SerializeField]
+    private CharacterSoundController soundController;
 
     void Awake()
     {
@@ -110,7 +112,7 @@ public class BarbarianController : MonoBehaviour
                 if (currentState == CharacterState.Idle && pathToGo.Count == 0)
                 {
                     // Pick a random direction
-                    int randomDirection = UnityEngine.Random.Range(0, 7);
+                    int randomDirection = UnityEngine.Random.Range(0, 4 + 3 * (currentTilePos != baseTilePos ? 1 : 0)); // 3 additional chances to reset to start position
                     if (randomDirection >= 4)
                     {
                         // Reset to start position with 1/3 chance
@@ -174,6 +176,7 @@ public class BarbarianController : MonoBehaviour
                 MoveRight();
                 break;
         }
+        soundController?.PlayMoveSound();
     }
     private void ChangeRotation(UnityEngine.Vector3 direction)
     {
@@ -271,6 +274,7 @@ public class BarbarianController : MonoBehaviour
 
     public void ArrowHit()
     {
+        soundController?.PlayArrowHitSound();
         ChangeState(CharacterState.Died);
         Collider collider = GetComponent<Collider>();
         if (collider != null)
@@ -288,6 +292,8 @@ public class BarbarianController : MonoBehaviour
     }
     IEnumerator HandleDeath()
     {
+        yield return new WaitForSeconds(0.5f);
+        soundController?.PlayDeathSound();
         // Handle death logic here
         yield return new WaitForSeconds(2f);
         gameObject.SetActive(false); // Return the object to the pool after a delay

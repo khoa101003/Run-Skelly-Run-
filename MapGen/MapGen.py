@@ -59,6 +59,7 @@ def gen(cols, rows, difficult):
     startY = 0
     endY = cols - 1
     direction = [(1, 0), (-1, 0), (0, 1), (0, -1)] #down, up, right, left
+    eight_direction = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)]
     #map[startX][startY] = Tile.START_CELL.value
     map[endX][endY] = Tile.END_CELL.value
 
@@ -149,7 +150,7 @@ def gen(cols, rows, difficult):
         if (find_path(startX, startY, 1, turns, 1)):
             break
         tries += 1
-        if (tries % 5 == 0):
+        if (tries % 10 == 0):
             if turns>=3:
                 turns -= 1
             print(tries)
@@ -233,7 +234,7 @@ def gen(cols, rows, difficult):
     def isOnPath(x, y):
         if not isInsideMap(x, y):
             return False
-        if (map[x][y] == Tile.PATH.value or map[x][y] == Tile.START_CELL.value or map[x][y] == Tile.END_CELL.value):
+        if (map[x][y] == Tile.PATH.value):
             return True
         return False
     def isNotOnPath(x, y):
@@ -245,15 +246,11 @@ def gen(cols, rows, difficult):
     def isValidStayEnemyCell(x, y):
         if not isInsideMap(x, y):
             return False
-        if (isOnPath(x + 1, y)) and (isOnPath(x, y+1)) and (isOnPath(x + 1, y + 1)):
-            return True
-        if (isOnPath(x - 1, y)) and (isOnPath(x, y+1)) and (isOnPath(x - 1, y + 1)):
-            return True
-        if (isOnPath(x + 1, y)) and (isOnPath(x, y-1)) and (isOnPath(x + 1, y - 1)):
-            return True
-        if (isOnPath(x - 1, y)) and (isOnPath(x, y-1)) and (isOnPath(x - 1, y - 1)):
-            return True
-        return False
+        cnt = 0
+        for dx, dy in eight_direction:
+            if isOnPath(x + dx, y + dy):
+                cnt += 1
+        return cnt >= 5
     def isPathNearby(x, y):
         if not isInsideMap(x, y):
             return False
@@ -285,7 +282,7 @@ def gen(cols, rows, difficult):
         return False
     def addEnemyCells(enemyType, count):
         for i in range(count):
-            while(True):
+            for j in range(10):
                 x = random.randint(0, rows-1)
                 y = random.randint(0, cols-1)
                 if (addEnemyCell(x, y, enemyType)):
@@ -313,10 +310,10 @@ if __name__ == "__main__":
         cols = int(sys.argv[2])
         difficult = int(sys.argv[3])
     else:
-        rows = 5
-        cols = 5
+        rows = 8
+        cols = 8
 
-        difficult = 0
+        difficult = 2
     while (True):
         map, idPathMap, pathList = gen(rows, cols, difficult)
         cnt = 0

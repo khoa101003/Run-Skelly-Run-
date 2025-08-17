@@ -10,8 +10,6 @@ public class CameraController : MonoBehaviour
         float mapHeight = rows * tileSize;
         Vector3 center = new Vector3((cols - 1) * tileSize / 2f, 0, (rows - 1) * tileSize / 2f);
 
-        float cameraAngle = 45f; // degrees
-        float aspect = Camera.main.aspect;
         float fov = Camera.main.fieldOfView;
 
         // Calculate required distance from center to fit map height
@@ -19,7 +17,7 @@ public class CameraController : MonoBehaviour
         float distance = halfMapDiagonal / Mathf.Tan(Mathf.Deg2Rad * fov / 2f);
 
         // Set camera position and rotation
-        Camera.main.transform.position = center + new Vector3(0, distance / 2, -distance * 0.6f);
+        Camera.main.transform.position = center + new Vector3(0, distance * 0.6f, -distance * 0.55f);
         Camera.main.transform.LookAt(center);
     }
 
