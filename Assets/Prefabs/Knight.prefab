@@ -97,7 +97,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efad9a2907426ea479c3850248fa9f04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 5
+  moveSpeed: 4
   player: {fileID: 0}
   model: {fileID: 7858638506610225958}
 --- !u!1001 &7047596598950907511

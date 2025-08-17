@@ -15,6 +15,7 @@ public class RogueController : MonoBehaviour
     [SerializeField]
     private GameObject arrowDirector;
     private Animator animator;
+    private CharacterState currentState = CharacterState.Idle;
 
     void Awake()
     {
@@ -22,11 +23,27 @@ public class RogueController : MonoBehaviour
     }
     private void OnEnable()
     {
+        currentState = CharacterState.Idle;
+        Collider collider = GetComponent<Collider>();
+        if (collider != null)
+        {
+            collider.enabled = true; // Enable collider to allow interactions
+        }
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.isKinematic = false; // Make the Rigidbody non-kinematic to allow physics interactions
+            rb.detectCollisions = true;
+        }
         StartCoroutine(FireArrowCoroutine());
     }
 
     void Update()
     {
+        if (currentState == CharacterState.Died || currentState == CharacterState.Inactive)
+        {
+            return; // Skip update if dead or inactive
+        }
         if (player == null)
         {
             player = MapController.GetPlayer();
@@ -42,8 +59,11 @@ public class RogueController : MonoBehaviour
 
     IEnumerator FireArrowCoroutine()
     {
+        yield return new WaitForSeconds(4f); // Initial delay before firing arrows
         while (true)
         {
+            if (currentState == CharacterState.Died || currentState == CharacterState.Inactive)
+                break; // Exit the loop if dead or inactive
             FireArrow();
             yield return new WaitForSeconds(fireInterval);
         }
@@ -77,5 +97,29 @@ public class RogueController : MonoBehaviour
         direction.y = 0; // Keep the rotation on the horizontal plane
         Quaternion targetRotation = Quaternion.LookRotation(direction);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 5f);
+    }
+
+    public void ArrowHit()
+    {
+        animator.SetTrigger("Die");
+        currentState = CharacterState.Died; // Set the state to Died
+        Collider collider = GetComponent<Collider>();
+        if (collider != null)
+        {
+            collider.enabled = false; // Disable collider to prevent further interactions
+        }
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.isKinematic = true; // Make the Rigidbody kinematic to stop physics interactions
+            rb.detectCollisions = false;
+        }
+        StartCoroutine(HandleDeath());
+    }
+    IEnumerator HandleDeath()
+    {
+        // Handle death logic here
+        yield return new WaitForSeconds(2f);
+        gameObject.SetActive(false); // Return the object to the pool after a delay
     }
 }

@@ -36,6 +36,17 @@ public class BarbarianController : MonoBehaviour
         StartCoroutine(Start());
         baseTilePos = null;
         currentTilePos = null;
+        Collider collider = GetComponent<Collider>();
+        if (collider != null)
+        {
+            collider.enabled = true; // Enable collider to allow interactions
+        }
+
+        if (rb != null)
+        {
+            rb.isKinematic = false; // Make the Rigidbody non-kinematic to allow physics interactions
+            rb.detectCollisions = true;
+        }
     }
     void OnDisable()
     {
@@ -46,9 +57,9 @@ public class BarbarianController : MonoBehaviour
     }
     IEnumerator Start()
     {
-        yield return new WaitForSeconds(5f);
+        yield return new WaitForSeconds(2f);
         baseTilePos = MapController.PositionToXZ(transform.position);
-        currentTilePos = baseTilePos;
+        currentTilePos = new XZPos(baseTilePos.x, baseTilePos.z);
         targetPosition = gameObject.transform.position;
         ChangeState(CharacterState.Idle);
         StartCoroutine(PickRandomMove());
@@ -87,7 +98,12 @@ public class BarbarianController : MonoBehaviour
     {
         while (true)
         {
-            yield return new WaitForSeconds(1f);
+            if (currentState == CharacterState.Died || currentState == CharacterState.Inactive)
+                break;
+            {
+                yield return null; // Skip further processing if dead or inactive
+            }
+            yield return new WaitForSeconds(UnityEngine.Random.Range(2f, 2.5f)); // Random delay between moves
             if (currentTilePos != null)
             {
 
@@ -99,6 +115,7 @@ public class BarbarianController : MonoBehaviour
                     {
                         // Reset to start position with 1/3 chance
                         MoveToXZ(baseTilePos);
+                        Debug.Log("Barbarian reset to start position at " + baseTilePos.x + ", " + baseTilePos.z);
                     }
                     else
                     {
@@ -199,6 +216,10 @@ public class BarbarianController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (currentState == CharacterState.Died || currentState == CharacterState.Inactive)
+        {
+            return; // Skip update if dead or inactive
+        }
         if (currentState == CharacterState.Idle && pathToGo != null && pathToGo.Count > 0)
         {
             Move(pathToGo[0]);
@@ -246,5 +267,29 @@ public class BarbarianController : MonoBehaviour
 
         TeleportXZ(baseTilePos);
         UnityEngine.Debug.Log("Barbarian reset to start position at " + baseTilePos.x + ", " + baseTilePos.z);
+    }
+
+    public void ArrowHit()
+    {
+        ChangeState(CharacterState.Died);
+        Collider collider = GetComponent<Collider>();
+        if (collider != null)
+        {
+            collider.enabled = false; // Disable collider to prevent further interactions
+        }
+
+        if (rb != null)
+        {
+            rb.isKinematic = true; // Make the Rigidbody kinematic to stop physics interactions
+            rb.detectCollisions = false;
+        }
+        pathToGo.Clear();
+        StartCoroutine(HandleDeath());
+    }
+    IEnumerator HandleDeath()
+    {
+        // Handle death logic here
+        yield return new WaitForSeconds(2f);
+        gameObject.SetActive(false); // Return the object to the pool after a delay
     }
 }

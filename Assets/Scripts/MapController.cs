@@ -36,9 +36,9 @@ public class MapController : MonoBehaviour
     {
         //UpdateMap();
     }
-    public void UpdateMap()
+    public void UpdateMap(int level)
     {
-        RunPythonScript();
+        RunPythonScript(level);
         ClearMapTile();
         string filePath = Path.Combine(Application.dataPath, filename);
 
@@ -84,7 +84,7 @@ public class MapController : MonoBehaviour
             {
                 if (mapTile[i][j] != null)
                 {
-                    ObjectPoolManager.ReuturnObjectToPool(mapTile[i][j]);
+                    ObjectPoolManager.ReturnObjectToPool(mapTile[i][j]);
                 }
             }
         }
@@ -92,14 +92,14 @@ public class MapController : MonoBehaviour
         {
             if (enemies[i] != null)
             {
-                ObjectPoolManager.ReuturnObjectToPool(enemies[i]);
+                ObjectPoolManager.ReturnObjectToPool(enemies[i]);
             }
         }
         enemies = new List<GameObject>();
         mapTile = null;
-        ObjectPoolManager.ReuturnObjectToPool(player);
+        ObjectPoolManager.ReturnObjectToPool(player);
         player = null;
-        ObjectPoolManager.ReuturnObjectToPool(chest);
+        ObjectPoolManager.ReturnObjectToPool(chest);
         chest = null;
     }
     private void ProcessGrid(int[][] map)
@@ -161,14 +161,18 @@ public class MapController : MonoBehaviour
                 break;
         }
     }
-    private void RunPythonScript()
+    private void RunPythonScript(int level)
     {
+        int rows = level / 2 + 5;
+        int cols = level / 2 + 5;
+        int difficult = (level + 4) / 6;
         string pythonExe = "python"; // Or full path to python.exe if needed
         string scriptPath = Path.Combine(Application.dataPath, "../MapGen/MapGen.py");
+        string args = $"{rows} {cols} {difficult}";
 
         ProcessStartInfo start = new ProcessStartInfo();
         start.FileName = pythonExe;
-        start.Arguments = $"\"{scriptPath}\"";
+        start.Arguments = $"\"{scriptPath}\" {args}";
         start.UseShellExecute = false;
         start.RedirectStandardOutput = true;
         start.RedirectStandardError = true;
@@ -276,7 +280,7 @@ public class MapController : MonoBehaviour
         {
             XZPos pos = PositionToXZ(obstacle.transform.position);
             mapTile[pos.x][pos.z] = null;
-            ObjectPoolManager.ReuturnObjectToPool(obstacle.gameObject);
+            ObjectPoolManager.ReturnObjectToPool(obstacle.gameObject);
             mapTile[pos.x][pos.z] = ObjectPoolManager.SpawnObject(prefabs[1], obstacle.transform.position, Quaternion.identity);
         }
         else

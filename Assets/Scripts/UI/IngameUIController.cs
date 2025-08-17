@@ -7,6 +7,9 @@ public class IngameUIController : MonoBehaviour
     private GameObject player;
     [SerializeField]
     private TextMeshProUGUI healthUI;
+    [SerializeField]
+    private TextMeshProUGUI timerUI;
+
     // Update is called once per frame
     void Update()
     {
@@ -17,5 +20,6 @@ public class IngameUIController : MonoBehaviour
         }
 
         healthUI.text = "HP: " + player.GetComponent<PlayerController>().GetHealth().ToString();
+        timerUI.text = "Time: " + GameController.GetInstance().GetCurrentLevelTime().ToString("F2");
     }
 }

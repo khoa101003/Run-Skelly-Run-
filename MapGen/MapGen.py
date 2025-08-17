@@ -4,6 +4,7 @@ import random
 import time
 import json
 from json import JSONEncoder
+import sys
 
 #Setup ---------------------------------------------------------------------------------------------
 class Tile(Enum):
@@ -36,7 +37,7 @@ class NumpyEncoder(JSONEncoder):
 def get_parameters():
     rows = int(input("Row: "))
     cols = int(input("Cols: "))
-    difficultLevel = int(input("DiffcultLevel: "))#0:Easy     1: Medium       2:Hard
+    difficultLevel = int(input("DiffcultLevel: "))#0:Tutorial  1:Eazy   2: Medium   3:Hard    4:????
     
     return rows, cols, difficultLevel
 
@@ -45,7 +46,7 @@ def gen(cols, rows, difficult):
     if (rows>cols):
         cols += rows
         rows = cols - rows
-        cols = cols - rows #lú chưa lú chưa
+        cols = cols - rows #swap, make sure rows < cols
 
     #X down, Y right 0 bias
     map  = np.zeros((rows,cols))
@@ -61,7 +62,7 @@ def gen(cols, rows, difficult):
     #map[startX][startY] = Tile.START_CELL.value
     map[endX][endY] = Tile.END_CELL.value
 
-    turns = random.randint(difficult*difficult, difficult*difficult + difficult)
+    turns = max(2, difficult*difficult)
     #gen single path first
     def sign(X):
         if (X==0):
@@ -149,7 +150,7 @@ def gen(cols, rows, difficult):
             break
         tries += 1
         if (tries % 5 == 0):
-            if turns>=1:
+            if turns>=3:
                 turns -= 1
             print(tries)
 
@@ -207,17 +208,22 @@ def gen(cols, rows, difficult):
             return True
         return False
     def extendRandomPath(size):
-        for i in range(10):
+        for i in range(20):
             tmp = random.randint(0, len(pathList)-1)
             x1, y1, x2, y2 = pathList[tmp]
             if tryExtendPath(x1, y1, x2, y2, size):
                 return True
         return False
     
-    extendNumber = max(difficult, int(turns / 2))
+    if difficult == 0:
+        extendNumber = turns
+    elif difficult == 1:
+        extendNumber = random.randint(int(turns * 0.7), int(turns * 0.8))
+    elif difficult > 1:
+        extendNumber = random.randint(int(turns / difficult), int(turns /(difficult - 1)))
 
     for i in range(extendNumber):
-        if (difficult>3):
+        if (difficult>2):
             #no more 3 wide path
             extendRandomPath(2)
         else:
@@ -285,9 +291,15 @@ def gen(cols, rows, difficult):
                 if (addEnemyCell(x, y, enemyType)):
                     break
     
-    addEnemyCells(4, difficult) #stay enemy
-    addEnemyCells(5, difficult) #patrol enemy
-    addEnemyCells(6, int(difficult/2)) #arrow enemy
+    if difficult > 0:
+        addEnemyCells(4, int(rows * cols / (30 + 10*(difficult -1)))) #stay enemy
+    if difficult > 1:
+        addEnemyCells(6, int(rows * cols / (50 + 25*(difficult -1)) )) #arrow enemy
+    if difficult > 2:
+        addEnemyCells(5, int(rows * cols / (70 + 10*(difficult -1)) )) #patrol enemy
+    if difficult > 3:
+        addEnemyCells(6, int(rows * cols / 25)) #arrow enemy
+
     map[startX][startY] = Tile.START_CELL.value
     pathList
     return map, idPathMap, pathList
@@ -295,15 +307,30 @@ def gen(cols, rows, difficult):
 
 #Output
 #rows, cols, difficult = get_parameters()
-rows = 10
-cols = 10
-difficult = 3
-map, idPathMap, pathList = gen(rows, cols, difficult)
-print(get_Tile_name(map[0][0]))
-print(type(map[0][0]))
-flat_map = map.flatten().astype(int).tolist()
-print(map)
-print(idPathMap)
-print(pathList)
-with open('Assets/Data/output.json', 'w') as f:
-    json.dump({"grid": flat_map, "rows": rows, "cols" : cols}, f, cls=NumpyEncoder, indent=4)
+if __name__ == "__main__":
+    if len(sys.argv) >= 4:
+        rows = int(sys.argv[1])
+        cols = int(sys.argv[2])
+        difficult = int(sys.argv[3])
+    else:
+        rows = 5
+        cols = 5
+
+        difficult = 0
+    while (True):
+        map, idPathMap, pathList = gen(rows, cols, difficult)
+        cnt = 0
+        for i in range(rows):
+            for j in range(cols):
+                if map[i][j] == Tile.STATIC_OBSTACLE.value:
+                    cnt += 1
+        if (cnt < rows * cols / 2):
+            break
+    print(get_Tile_name(map[0][0]))
+    print(type(map[0][0]))
+    flat_map = map.flatten().astype(int).tolist()
+    print(map)
+    print(idPathMap)
+    print(pathList)
+    with open('Assets/Data/output.json', 'w') as f:
+        json.dump({"grid": flat_map, "rows": rows, "cols" : cols}, f, cls=NumpyEncoder, indent=4)

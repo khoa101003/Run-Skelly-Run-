@@ -147,7 +147,7 @@ public class ObjectPoolManager : MonoBehaviour
     {
         return SpawnObject<T>(prefab, pos, rot, type);
     }
-    public static void ReuturnObjectToPool(GameObject obj, PoolType type = PoolType.GameObject)
+    public static void ReturnObjectToPool(GameObject obj, PoolType type = PoolType.GameObject)
     {
         if (_cloneToPrefabMap.TryGetValue(obj, out GameObject prefab))
         {

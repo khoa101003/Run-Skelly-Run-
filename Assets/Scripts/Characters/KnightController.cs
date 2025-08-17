@@ -37,6 +37,17 @@ public class KnightController : MonoBehaviour
         StartCoroutine(Start());
         baseTilePos = null;
         currentTilePos = null;
+        Collider collider = GetComponent<Collider>();
+        if (collider != null)
+        {
+            collider.enabled = true; // Enable collider to allow interactions
+        }
+
+        if (rb != null)
+        {
+            rb.isKinematic = false; // Make the Rigidbody non-kinematic to allow physics interactions
+            rb.detectCollisions = true;
+        }
     }
     void OnDisable()
     {
@@ -180,6 +191,10 @@ public class KnightController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (currentState == CharacterState.Died || currentState == CharacterState.Inactive)
+        {
+            return; // Skip update if dead or inactive
+        }
         if (player == null)
         {
             player = MapController.GetPlayer();
@@ -268,5 +283,29 @@ public class KnightController : MonoBehaviour
 
         TeleportXZ(baseTilePos);
         UnityEngine.Debug.Log("Barbarian reset to start position at " + baseTilePos.x + ", " + baseTilePos.z);
+    }
+
+    public void ArrowHit()
+    {
+        ChangeState(CharacterState.Died);
+        Collider collider = GetComponent<Collider>();
+        if (collider != null)
+        {
+            collider.enabled = false; // Disable collider to prevent further interactions
+        }
+
+        if (rb != null)
+        {
+            rb.isKinematic = true; // Make the Rigidbody kinematic to stop physics interactions
+            rb.detectCollisions = false;
+        }
+        pathToGo.Clear();
+        StartCoroutine(HandleDeath());
+    }
+    IEnumerator HandleDeath()
+    {
+        // Handle death logic here
+        yield return new WaitForSeconds(2f);
+        gameObject.SetActive(false); // Return the object to the pool after a delay
     }
 }

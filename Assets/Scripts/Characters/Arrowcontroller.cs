@@ -14,7 +14,7 @@ public class ArrowController : MonoBehaviour
     IEnumerator TimeLifeCounter()
     {
         yield return new WaitForSeconds(5f);
-        ObjectPoolManager.ReuturnObjectToPool(gameObject);
+        ObjectPoolManager.ReturnObjectToPool(gameObject);
     }
     void Update()
     {
@@ -23,12 +23,28 @@ public class ArrowController : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        ObjectPoolManager.ReturnObjectToPool(gameObject);
         if (other.CompareTag("Player"))
         {
             // Handle arrow hitting an enemy
-            ObjectPoolManager.ReuturnObjectToPool(gameObject);
             Debug.Log("Arrow hit the player!"); // Assuming PlayerController has a method to handle arrow collision
             other.GetComponent<PlayerController>()?.ArrowHit();
+        }
+        else if (other.CompareTag("Enemy"))
+        {
+            // Handle arrow hitting an enemy
+            if (other.gameObject.TryGetComponent<BarbarianController>(out var enemy))
+            {
+                enemy.ArrowHit();
+            }
+            if (other.gameObject.TryGetComponent<RogueController>(out var rogue))
+            {
+                rogue.ArrowHit();
+            }
+            if (other.gameObject.TryGetComponent<KnightController>(out var knight))
+            {
+                knight.ArrowHit();
+            }
         }
     }
 }
