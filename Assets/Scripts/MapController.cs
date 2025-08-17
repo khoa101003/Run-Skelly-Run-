@@ -30,6 +30,8 @@ public class MapController : MonoBehaviour
     private List<GameObject> prefabs;
     public int[][] mapData;
     private string filename = "Data\\output.json";
+    int cnt_knight = 0;
+    int cnt_Barbarian = 0;
     void Awake()
     {
         //UpdateMap();
@@ -102,6 +104,8 @@ public class MapController : MonoBehaviour
     }
     private void ProcessGrid(int[][] map)
     {
+        cnt_Barbarian = 0;
+        cnt_knight = 0;
         mapTile ??= new GameObject[mapData.Length][];
         for (int i = 0; i < map.Length; ++i)
         {
@@ -115,9 +119,13 @@ public class MapController : MonoBehaviour
                 ProcessTile(i, j, tmp);
             }
         }
+        UnityEngine.Debug.Log("Knight: " + cnt_knight);
+        UnityEngine.Debug.Log("Barbarian: " + cnt_Barbarian);
+
     }
     private void ProcessTile(int x, int y, int tmp)
     {
+
         switch (tmp)
         {
             case 0:
@@ -138,10 +146,12 @@ public class MapController : MonoBehaviour
             case 4:
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
                 enemies.Add(ObjectPoolManager.SpawnObject(prefabs[3], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity));
+                cnt_Barbarian++;
                 break;
             case 5:
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);
                 enemies.Add(ObjectPoolManager.SpawnObject(prefabs[4], new Vector3(x * tileWidth, 5, y * tileWidth), Quaternion.identity));
+                cnt_knight++;
                 break;
             case 6:
                 mapTile[x][y] = ObjectPoolManager.SpawnObject(prefabs[1], new Vector3(x * tileWidth, 0, y * tileWidth), Quaternion.identity);

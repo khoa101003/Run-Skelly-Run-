@@ -14,7 +14,12 @@ public class RogueController : MonoBehaviour
     private float fireInterval = 5;
     [SerializeField]
     private GameObject arrowDirector;
+    private Animator animator;
 
+    void Awake()
+    {
+        animator = GetComponent<Animator>();
+    }
     private void OnEnable()
     {
         StartCoroutine(FireArrowCoroutine());
@@ -50,10 +55,15 @@ public class RogueController : MonoBehaviour
             Debug.LogError("Arrow prefab is not assigned.");
             return;
         }
-
-        ObjectPoolManager.SpawnObject(arrow, arrowDirector.transform.position, arrowDirector.transform.rotation);
+        animator.SetTrigger("Fire");
+        StartCoroutine(WaitForAnimation());
         //GameObject arrowInstance = Instantiate(arrow, transform.position, transform.rotation);
         // Add any additional logic for the arrow, such as setting its direction or speed
+    }
+    IEnumerator WaitForAnimation()
+    {
+        yield return new WaitForSeconds(0.5f);
+        ObjectPoolManager.SpawnObject(arrow, arrowDirector.transform.position, arrowDirector.transform.rotation);
     }
     private void RotationTowardPlayer()
     {

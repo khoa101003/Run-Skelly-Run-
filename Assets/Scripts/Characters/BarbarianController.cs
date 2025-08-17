@@ -15,17 +15,23 @@ public class BarbarianController : MonoBehaviour
     private XZPos baseTilePos;
     private XZPos currentTilePos;
     private List<MoveDirection> pathToGo = new List<MoveDirection>();
-    private bool isReady = true;
+    private CharacterState currentState = CharacterState.Idle;
     private UnityEngine.Vector3 targetPosition;
+
+    [SerializeField]
+    private GameObject model;
+    private Animator animator;
+    UnityEngine.Quaternion targetRotation;
 
     void Awake()
     {
-        isReady = true;
+        ChangeState(CharacterState.Idle);
         rb = GetComponent<Rigidbody>();
+        animator = model?.GetComponent<Animator>();
     }
     void OnEnable()
     {
-        isReady = true;
+        ChangeState(CharacterState.Idle);
         pathToGo.Clear();
         StartCoroutine(Start());
         baseTilePos = null;
@@ -33,7 +39,7 @@ public class BarbarianController : MonoBehaviour
     }
     void OnDisable()
     {
-        isReady = true;
+        ChangeState(CharacterState.Inactive);
         pathToGo.Clear();
         baseTilePos = null;
         currentTilePos = null;
@@ -44,8 +50,38 @@ public class BarbarianController : MonoBehaviour
         baseTilePos = MapController.PositionToXZ(transform.position);
         currentTilePos = baseTilePos;
         targetPosition = gameObject.transform.position;
-        isReady = true;
+        ChangeState(CharacterState.Idle);
         StartCoroutine(PickRandomMove());
+    }
+    private void ChangeState(CharacterState newState)
+    {
+        if (currentState == newState) return;
+        currentState = newState;
+
+        if (currentState == CharacterState.Idle)
+        {
+            animator?.SetInteger("Speed", 0);
+        }
+        else if (currentState == CharacterState.Moving)
+        {
+            animator?.SetInteger("Speed", 5);
+        }
+        else if (currentState == CharacterState.Died)
+        {
+            animator?.SetTrigger("Die");
+        }
+        else if (currentState == CharacterState.Damaged)
+        {
+            animator?.SetTrigger("Hit");
+        }
+        else if (currentState == CharacterState.Attacking)
+        {
+            animator?.SetTrigger("Attack");
+        }
+        else if (currentState == CharacterState.Inactive)
+        {
+            animator?.SetTrigger("Inactive");
+        }
     }
     IEnumerator PickRandomMove()
     {
@@ -55,7 +91,7 @@ public class BarbarianController : MonoBehaviour
             if (currentTilePos != null)
             {
 
-                if (isReady && pathToGo.Count == 0)
+                if (currentState == CharacterState.Idle && pathToGo.Count == 0)
                 {
                     // Pick a random direction
                     int randomDirection = UnityEngine.Random.Range(0, 7);
@@ -122,57 +158,70 @@ public class BarbarianController : MonoBehaviour
                 break;
         }
     }
+    private void ChangeRotation(UnityEngine.Vector3 direction)
+    {
+        if (direction == UnityEngine.Vector3.zero) return;
+        targetRotation = UnityEngine.Quaternion.LookRotation(direction);
+    }
 
     private void MoveUp()
     {
-        isReady = false;
+        ChangeState(CharacterState.Moving);
         currentTilePos.z += 1;
         targetPosition = MapController.XZToPosition(currentTilePos);
         targetPosition.y = transform.position.y;
-
+        ChangeRotation(new UnityEngine.Vector3(0, 0, 1));
     }
     private void MoveDown()
     {
-        isReady = false;
+        ChangeState(CharacterState.Moving);
         currentTilePos.z -= 1;
         targetPosition = MapController.XZToPosition(currentTilePos);
         targetPosition.y = transform.position.y;
+        ChangeRotation(new UnityEngine.Vector3(0, 0, -1));
     }
     private void MoveLeft()
     {
-        isReady = false;
+        ChangeState(CharacterState.Moving);
         currentTilePos.x -= 1;
         targetPosition = MapController.XZToPosition(currentTilePos);
         targetPosition.y = transform.position.y;
+        ChangeRotation(new UnityEngine.Vector3(-1, 0, 0));
     }
     private void MoveRight()
     {
-        isReady = false;
+        ChangeState(CharacterState.Moving);
         currentTilePos.x += 1;
         targetPosition = MapController.XZToPosition(currentTilePos);
         targetPosition.y = transform.position.y; // Maintain the player's current height
+        ChangeRotation(new UnityEngine.Vector3(1, 0, 0));
     }
     // Update is called once per frame
     void Update()
     {
-        if (isReady && pathToGo != null && pathToGo.Count > 0)
+        if (currentState == CharacterState.Idle && pathToGo != null && pathToGo.Count > 0)
         {
             Move(pathToGo[0]);
             pathToGo.RemoveAt(0);
         }
 
+        if (model != null && targetRotation != null)
+        {
+            model.transform.rotation = UnityEngine.Quaternion.Slerp(model.transform.rotation, targetRotation, Time.deltaTime * 10f);
+        }
+
         if (Math.Abs(transform.position.x - targetPosition.x) < 0.2f &&
             Math.Abs(transform.position.z - targetPosition.z) < 0.2f)
         {
-            transform.position = new UnityEngine.Vector3(targetPosition.x, transform.position.y, targetPosition.z);
-            isReady = true;
+            //transform.position = new UnityEngine.Vector3(targetPosition.x, transform.position.y, targetPosition.z);
+            ChangeState(CharacterState.Idle);
             if (pathToGo.Count > 0)
             {
                 Move(pathToGo[0]);
                 pathToGo.RemoveAt(0);
             }
         }
-        else if (!isReady)
+        else if (currentState == CharacterState.Moving)
         {
             //rb.MovePosition(UnityEngine.Vector3.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime));
             //rb.linearVelocity = (targetPosition - transform.position).normalized * moveSpeed;
@@ -187,7 +236,7 @@ public class BarbarianController : MonoBehaviour
     private void TeleportXZ(XZPos pos)
     {
         pathToGo.Clear();
-        isReady = true;
+        ChangeState(CharacterState.Idle);
         currentTilePos = pos;
         UnityEngine.Vector3 startPosition = MapController.XZToPosition(currentTilePos);
         transform.position = new UnityEngine.Vector3(startPosition.x, 5, startPosition.z);
